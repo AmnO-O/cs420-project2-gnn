@@ -1,0 +1,14 @@
+# Downloaded Planetoid datasets (never commit or submit)
+data/
+Source/data/
+
+# Python / Jupyter caches
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
