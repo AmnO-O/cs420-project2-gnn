@@ -2,6 +2,13 @@
 \usepackage{amssymb}
 \usepackage{amsmath}
 \usepackage[utf8]{vietnam}
+\AtBeginDocument{
+    \renewcommand{\contentsname}{Contents}
+    \renewcommand{\figurename}{Figure}
+    \renewcommand{\tablename}{Table}
+    \renewcommand{\refname}{References}
+    \renewcommand{\appendixname}{Appendix}
+}
 \usepackage{geometry}
 \usepackage{tcolorbox}
 \usepackage{graphicx}
@@ -108,7 +115,7 @@
             colframe=black,
             arc=0mm,
             boxrule=1.5pt,
-            width=0.92\textwidth,
+            width=0.88\textwidth,
             halign=center
         ]
             \vspace{0.25cm}
@@ -119,20 +126,18 @@
 
         \vfill
 
-        \begin{minipage}{0.84\textwidth}
-            \renewcommand{\arraystretch}{1.35}
-            \begin{tabular}{@{}ll@{}}
-                \textbf{Group Members:} & \textbf{Student ID:} \\
-                \quad \textbf{Phạm Hữu Nam} (Team Leader) & \quad \textbf{24125015} \\
-                \quad \textbf{Bùi Nguyễn Đức Trọng} & \quad \textbf{24125021} \\
-                \quad \textbf{Nguyễn Hoàng Thuận Phát} & \quad \textbf{24125072} \\
-                \quad \textbf{Vũ Quốc Lâm} & \quad \textbf{23125011} \\
-            \end{tabular}
-        \end{minipage}
+        {\renewcommand{\arraystretch}{1.35}
+        \begin{tabular}{@{}l@{\hspace{1.8cm}}l@{}}
+            \textbf{Group Members:} & \textbf{Student ID:} \\[2pt]
+            \textbf{Phạm Hữu Nam} (Team Leader) & \textbf{24125015} \\
+            \textbf{Bùi Nguyễn Đức Trọng} & \textbf{24125021} \\
+            \textbf{Nguyễn Hoàng Thuận Phát} & \textbf{24125072} \\
+            \textbf{Vũ Quốc Lâm} & \textbf{23125011} \\
+        \end{tabular}}
 
         \vfill
         \vspace*{0.3cm}
-        {\fontsize{11pt}{14pt}\selectfont \textbf{TP. HỒ CHÍ MINH, THÁNG 12/2026}}\\[0.1cm]
+        {\fontsize{11pt}{14pt}\selectfont \textbf{HO CHI MINH CITY, DECEMBER 2026}}\\[0.1cm]
     \end{center}
 \end{titlepage}
 
