@@ -1,0 +1,2 @@
+nodes,undirected_edges,features,classes,avg_degree,components,largest_component,isolated_nodes,homophily,random_homophily,zero_feature_rows,train_nodes,val_nodes,test_nodes,label_rate
+2708,5278,1433,7,3.8980797636632203,78,2485,0,0.8099658961727927,0.17956778864091077,0,140,500,1000,0.051698670605613

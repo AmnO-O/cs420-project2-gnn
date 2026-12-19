@@ -254,17 +254,18 @@ Starting references: Kipf & Welling (ICLR 2017); Yang, Cohen & Salakhutdinov (IC
 
 **Notebooks (10% of grade)**
 - [ ] Python, using PyTorch, PyTorch Geometric and scikit-learn
-- [ ] Same section numbering in all three; each task has a markdown explanation
+- [ ] Same section numbering and structure in all three (consistent, not bloated); each task has a professional markdown explanation
 - [ ] `requirements.txt` with versions, tested in a **fresh** environment
 - [ ] Restart and Run All succeeds on CPU or free Colab (no GPU needed), with `RUN_TUNING = False` and the saved files in `results/`
-- [ ] Saved **with outputs**; every plot has a title, axis labels and legend
+- [ ] Saved **with all outputs pre-run** (tables, metrics, plots) so the instructor does not need to re-run; every plot has a title, axis labels and legend
+- [ ] Visualizations present in the notebooks **and** key plots included in `Report.pdf`
 - [ ] Seeds visible
 
 **Submission**
 - [ ] Name: `StudentID1_StudentID2_StudentID3_StudentID4.zip` (or `.rar`, `.7z`)
-- [ ] Contains `Source/` and `Report.pdf`
+- [ ] Contains `Source/` and `Report.pdf` (analysis, cross-dataset comparison, work table with completion rates, answer to central question, AI prompt appendix)
 - [ ] **No downloaded datasets** (delete `data/` and caches)
-- [ ] If larger than 20 MB, upload to Google Drive and share the link (test access)
+- [ ] If larger than 20 MB, upload to Google Drive and share a **public** link (test access in incognito)
 - [ ] Nothing modified after the deadline
 
 ## 9. Oral interview preparation
