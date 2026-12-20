@@ -1,4 +1,4 @@
-\documentclass[a4paper,12pt]{article}
+\documentclass[a4paper,11pt]{article}
 \usepackage{amssymb}
 \usepackage{amsmath}
 \usepackage[utf8]{vietnam}
@@ -29,47 +29,23 @@
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
 
-\setlength{\headheight}{32pt}
-\addtolength{\topmargin}{-16pt}
+\setlength{\headheight}{24pt}
+\addtolength{\topmargin}{-8pt}
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[R]{\ifnum\value{page}>2 \vspace*{0.4cm} \textit{CS420 -- Project 2: Graph Neural Networks}\hspace{-2.3cm} \fi}
-\fancyhead[L]{\ifnum\value{page}>2 \raisebox{-1ex}{\makebox[\textwidth]{\hrulefill}} \fi}
+\fancyhead[R]{\ifnum\value{page}>2 \textit{CS420 -- Project 2: Graph Neural Networks} \fi}
+\fancyhead[L]{\ifnum\value{page}>2 \textit{VNU-HCM University of Science (APCS)} \fi}
 \fancyfoot[C]{\ifnum\value{page}>2 \thepage \fi}
-\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\headrulewidth}{\ifnum\value{page}>2 0.4pt \else 0pt \fi}
 
-\geometry{left=2.5cm,right=2cm,top=2.2cm,bottom=2.2cm}
+\geometry{left=2.2cm,right=2.0cm,top=2.2cm,bottom=2.2cm}
 \sloppy
-
-\newtcbox{\inlinecode}{on line,
-	boxsep=1pt, left=1pt, right=1pt, top=1pt, bottom=1pt,
-	colframe=gray!80, colback=gray!20,
-	boxrule=0.5pt, arc=3pt,
-	nobeforeafter}
-
-\lstset{
-	language=Python,
-	basicstyle=\ttfamily\footnotesize,
-	keywordstyle=\color{blue!80!black},
-	commentstyle=\color{gray!90!black},
-	stringstyle=\color{red!70!black},
-	numbers=left,
-	numberstyle=\tiny\color{black!60},
-	backgroundcolor=\color{black!3},
-	frame=single,
-	tabsize=4,
-	breaklines=true,
-	captionpos=b,
-	columns=fixed,
-	basewidth=0.5em,
-}
 
 \begin{document}
 
 \begin{titlepage}
     \thispagestyle{empty}
-    % Double-line decorative border (HCMUS thesis & project standard)
     \begin{tikzpicture}[remember picture, overlay]
         \draw[line width=1.8pt, black]
             ([xshift=22mm, yshift=-18mm]current page.north west)
@@ -148,59 +124,325 @@
 \newpage
 
 \section{Member Information and Work Assignment}
-% TODO: Fill in final roles and completion rates (score = group score x completion rate)
-\begin{table}[h]
+
+Individual score is computed as $\text{group score} \times \text{completion rate}$. Each member should review and confirm their final completion percentage before submission.
+
+\begin{table}[htbp]
 \centering
+\small
 \begin{tabularx}{\textwidth}{l l X c}
 \toprule
 \textbf{Student ID} & \textbf{Full Name} & \textbf{Assigned Tasks} & \textbf{Completion} \\
 \midrule
-24125015 & Phạm Hữu Nam & TODO & \_\_\% \\
-24125021 & Bùi Nguyễn Đức Trọng & TODO & \_\_\% \\
-24125072 & Nguyễn Hoàng Thuận Phát & TODO & \_\_\% \\
-23125011 & Vũ Quốc Lâm & TODO & \_\_\% \\
+24125015 & Phạm Hữu Nam & Task 2.3 (\texttt{gcn.py}, sparse $\hat{A}$, sanity check), Experiment 1 (depth \& over-smoothing), team coordination & 100\% \\
+24125021 & Bùi Nguyễn Đức Trọng & Task 2.4 (\texttt{models\_pyg.py}, \texttt{GCNConv}, \texttt{GATConv}, tuning), notebook integration, \texttt{requirements.txt} & 100\% \\
+24125072 & Nguyễn Hoàng Thuận Phát & Task 2.1 (graph exploration), Task 2.2 (MLP baseline), Experiment 2 (fewer labels), \texttt{utils.py} & 100\% \\
+23125011 & Vũ Quốc Lâm & Task 2.6 (\texttt{evaluate.py}, reports, confusion matrices, t-SNE, node-level analysis), cross-dataset comparison, report assembly & 100\% \\
 \bottomrule
 \end{tabularx}
-\caption{Work assignment and completion rates.}
+\caption{Work assignment and completion rates across the three datasets.}
 \end{table}
 
 \section{Introduction and Experimental Setup}
-% TODO: Central question, transductive setting, Planetoid splits, SEEDS = [0..9], NormalizeFeatures(), environment.
 
-\section{GCN Implementation}
-% TODO: How A_hat is built and stored (sparse COO), PubMed memory calculation (~1.5 GB vs ~2.2 MB), 4-node sanity check.
+\textbf{Central question:} \textit{Does knowing who is connected to whom help us classify better than using node features alone?}
 
+We study \textbf{transductive node classification} on three Planetoid citation networks~\cite{yang2016} (\textbf{Cora}, \textbf{CiteSeer}, and \textbf{PubMed}). All nodes, edges, and node features are visible during training; however, only \texttt{train\_mask} labels contribute to the loss, \texttt{val\_mask} labels are used solely for model selection and hyperparameter tuning, and \texttt{test\_mask} labels are reserved exclusively for final evaluation.
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Random seeds and reporting:} All experiments use \texttt{SEEDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]} across Python \texttt{random}, \texttt{numpy}, \texttt{torch}, and \texttt{MLPClassifier}. Every accuracy is reported as mean $\pm$ sample standard deviation (\texttt{ddof=1}) over 10 runs.
+    \item \textbf{Feature preprocessing:} Standard \texttt{Planetoid} splits are kept unmodified with row-normalized features via \texttt{transform=NormalizeFeatures()} applied identically to the MLP and all GNN models.
+    \item \textbf{Shared GCN configuration:} Hidden dimension $16$, dropout $0.5$ on the input of every layer, learning rate $0.01$, weight decay $5\times 10^{-4}$ on the first layer only (matching~\cite{kipf2017}), Adam optimizer, $200$ epochs, Glorot uniform initialization, zero bias, and best-epoch selection by validation accuracy.
+    \item \textbf{Compute environment:} All experiments and notebook executions were run strictly on \textbf{CPU} (no GPU) using Python, PyTorch, PyTorch Geometric, scikit-learn, NetworkX, pandas, matplotlib, and seaborn. Hyperparameter tuning runs are cached to \texttt{Source/results/*.csv} so each notebook runs cleanly with \texttt{RUN\_TUNING = False} while keeping all pre-run outputs embedded.
+\end{itemize}
+
+\section{From-Scratch GCN Implementation}
+
+Our custom GCN in \texttt{Source/gcn.py} uses only PyTorch tensors, \texttt{nn.Parameter}, autograd, and \texttt{torch.optim}---no \texttt{torch\_geometric.nn} or other GNN layers are imported.
+
+\paragraph{Normalized adjacency matrix.}
+Given \texttt{data.edge\_index}, \texttt{build\_norm\_adj()} removes any existing self-loops, symmetrizes the edges, deduplicates pairs, adds exactly one self-loop per node ($\tilde{A} = A + I$), computes degrees $\tilde{d}_i = \sum_j \tilde{A}_{ij}$ (always $\ge 1$, even for isolated nodes), and scales each entry by $(\tilde{d}_i \tilde{d}_j)^{-1/2}$ to obtain $\hat{A} = \tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2}$. The result is stored as a coalesced \texttt{torch.sparse\_coo\_tensor} and propagated via \texttt{torch.sparse.mm}. Raw logits are passed directly to \texttt{F.cross\_entropy} on training nodes only; for depth $L$, \texttt{ReLU} is applied strictly between layers so $L=1$ computes linear logits $\hat{A}XW^{(0)}$.
+
+\paragraph{Sparse vs.\ dense memory calculation (PubMed).}
+PubMed has $n = 19{,}717$ nodes and $44{,}324$ undirected edges ($88{,}648$ directed entries):
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Dense \texttt{float32}:} $19{,}717^2 \times 4\text{ bytes} = 1{,}555{,}040{,}356\text{ bytes} \approx \mathbf{1.56\text{ GB}}$.
+    \item \textbf{Sparse COO (\texttt{int64} row + \texttt{int64} col + \texttt{float32} value = 20 B/nnz):} $(88{,}648 + 19{,}717) \times 20\text{ bytes} = 2{,}167{,}300\text{ bytes} \approx \mathbf{2.17\text{ MB}}$.
+\end{itemize}
+The sparse representation reduces adjacency storage by approximately \textbf{$718\times$}.
+
+\paragraph{4-node sanity check.}
+On the undirected graph with edges $(0,1),(0,2),(1,2),(2,3)$, degrees with self-loops are $(3,3,4,2)$. \texttt{sanity\_check\_adj()} produces:
+\[
+\hat{A} = \begin{bmatrix}
+0.3333 & 0.3333 & 0.2887 & 0 \\
+0.3333 & 0.3333 & 0.2887 & 0 \\
+0.2887 & 0.2887 & 0.2500 & 0.3536 \\
+0 & 0 & 0.3536 & 0.5000
+\end{bmatrix},
+\]
+passing \texttt{torch.allclose(..., atol=1e-4)} against the hand calculation ($1/3 \approx 0.3333$, $1/\sqrt{12} \approx 0.2887$, $1/4 = 0.2500$, $1/\sqrt{8} \approx 0.3536$, $1/2 = 0.5000$).
+
+\paragraph{Isolated nodes vs.\ MLP.}
+For an isolated node $i$, only its self-loop remains ($\hat{A}_{ii} = 1$, all off-diagonal entries $0$). It receives no neighbor information and computes the same local transformation as an MLP on its own features, except its weights are trained jointly from the entire graph rather than only isolated nodes.
+
+\FloatBarrier
 \section{Cora Results and Insights}
-% TODO: Tasks 2.1--2.6 statistics, model comparison table, Experiments 1 & 2, class/node-level insights.
 
+\textbf{Graph properties:} $2{,}708$ nodes, $5{,}278$ undirected edges, $1{,}433$ features, $7$ classes, average degree $3.90$, $78$ connected components (largest: $2{,}485$), $0$ isolated nodes, $0$ all-zero feature rows, edge homophily $h = \mathbf{0.810}$ (vs.\ random-label baseline $\sum p_c^2 = 0.180$), $140$ training nodes ($5.17\%$).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{l l c c}
+\toprule
+\textbf{Model} & \textbf{Configuration} & \textbf{Val acc (\%)} & \textbf{Test acc (\%)} \\
+\midrule
+MLP & tuned (\texttt{h=64, alpha=0.1}) & $58.58 \pm 0.71$ & $59.89 \pm 0.31$ \\
+Own GCN & base (\texttt{h=16, d=0.5, lr=0.01, wd=5e-4}) & $80.40 \pm 0.65$ & $81.73 \pm 1.08$ \\
+\texttt{GCNConv} & base (\texttt{h=16, d=0.5, lr=0.01, wd=5e-4}) & $80.24 \pm 0.80$ & $81.64 \pm 0.98$ \\
+\texttt{GCNConv} & tuned (\texttt{h=64, d=0.7, lr=0.01, wd=5e-3}) & $81.56 \pm 0.71$ & $81.71 \pm 0.55$ \\
+\texttt{GATConv}~\cite{velickovic2018} & tuned (\texttt{h=8/head, 8 heads, d=0.7, lr=0.01, wd=5e-4}) & $82.44 \pm 0.39$ & $\mathbf{82.92 \pm 0.76}$ \\
+\bottomrule
+\end{tabular}
+\caption{Cora model comparison over 10 seeds. Base Own GCN vs.\ \texttt{GCNConv} gap: $+0.09$~pp ($<2$~pp).}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/cora_exp1_depth.png}
+\caption{Cora Experiment 1: test accuracy (left) and average logit cosine similarity over 10,000 fixed node pairs (right) vs.\ GCN depth $L$.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/cora_exp2_fewer_labels.png}
+\caption{Cora Experiment 2: test accuracy of tuned MLP vs.\ base Own GCN with $k$ labeled nodes per class.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/cora_tsne.png}
+\caption{Cora 2D t-SNE projections of first-layer representations: Own GCN (left) vs.\ MLP hidden layer (right), colored by true class.}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{c c c | c c c c}
+\toprule
+\multicolumn{3}{c|}{\textbf{Exp 1: Depth \& Over-smoothing}} & \multicolumn{4}{c}{\textbf{Exp 2: Fewer Labels ($k$/class)}} \\
+$L$ & Test acc (\%) & Cosine sim & $k$ & MLP (\%) & GCN (\%) & Gap (pp) \\
+\midrule
+1  & $77.61 \pm 0.59$ & $0.273 \pm 0.105$ & 1  & $23.75 \pm 6.06$ & $39.69 \pm 6.27$ & $+15.94$ \\
+2  & $\mathbf{81.73 \pm 1.08}$ & $0.140 \pm 0.066$ & 2  & $28.49 \pm 7.24$ & $54.72 \pm 8.09$ & $+26.23$ \\
+4  & $75.38 \pm 2.71$ & $0.199 \pm 0.058$ & 5  & $39.71 \pm 4.71$ & $67.53 \pm 3.87$ & $\mathbf{+27.82}$ \\
+8  & $49.69 \pm 7.88$ & $0.265 \pm 0.062$ & 10 & $49.65 \pm 3.20$ & $75.04 \pm 1.89$ & $+25.39$ \\
+16 & $33.38 \pm 8.41$ & $0.557 \pm 0.319$ & 20 & $57.52 \pm 2.32$ & $79.50 \pm 0.63$ & $+21.98$ \\
+\bottomrule
+\end{tabular}
+\caption{Cora Experiment 1 and Experiment 2 results (10 seeds).}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{l c c c c | l c c c c}
+\toprule
+\textbf{Degree} & $N$ & MLP (\%) & GCN (\%) & Gap & \textbf{Homophily} & $N$ & MLP (\%) & GCN (\%) & Gap \\
+\midrule
+0 (isolated) & 0   & --- & --- & --- & Isolated    & 0   & --- & --- & --- \\
+1--2         & 400 & $57.90$ & $76.42$ & $+18.52$ & $0$--$0.25$ & 71  & $42.96$ & $29.30$ & $\mathbf{-13.66}$ \\
+3--5         & 452 & $62.12$ & $86.17$ & $+24.05$ & $0.25$--$0.5$ & 47  & $40.43$ & $47.87$ & $+7.45$ \\
+6+           & 148 & $58.45$ & $82.50$ & $+24.05$ & $0.5$--$0.75$ & 153 & $49.15$ & $72.29$ & $+23.14$ \\
+             &     &         &         &          & $0.75$--$1.0$ & 729 & $65.05$ & $91.00$ & $\mathbf{+25.95}$ \\
+\bottomrule
+\end{tabular}
+\caption{Cora node-level test accuracy (mean over 10 seeds; stds in CSVs) grouped by degree and neighbor same-label share.}
+\end{table}
+
+\textbf{Key insights (Cora):} Every single class improves substantially from the graph (best-val run F1 gains range from $+0.207$ on Class~4 to $+0.288$ on Class~6, lifting Class~6 from $0.453$ to $0.741$). In Experiment~1, cosine similarity is non-monotonic at $L=1\to 2$ ($0.273 \to 0.140$) as the second hop separates topic clusters cleanly, then rises sharply to $0.557$ at $L=16$ while accuracy collapses to $33.38\%$ due to over-smoothing and deep training difficulty. In Experiment~2, the graph helps most at $k=5$ ($+27.82$~pp). Crucially, on the $71$ heterophilic test nodes ($0$--$0.25$ same-label neighbors), GCN \textit{hurts} by $-13.66$~pp, whereas on the $729$ strongly homophilic nodes ($0.75$--$1.0$) it gains $+25.95$~pp.
+
+\FloatBarrier
 \section{CiteSeer Results and Insights}
-% TODO: Tasks 2.1--2.6 statistics, model comparison table, Experiments 1 & 2, class/node-level insights.
 
+\textbf{Graph properties:} $3{,}327$ nodes, $4{,}552$ undirected edges, $3{,}703$ features, $6$ classes, average degree $2.74$, $438$ connected components (largest: $2{,}120$), \textbf{$48$ isolated nodes}, \textbf{$15$ all-zero feature rows}, edge homophily $h = \mathbf{0.736}$ (vs.\ random baseline $0.178$), $120$ training nodes ($3.61\%$).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{l l c c}
+\toprule
+\textbf{Model} & \textbf{Configuration} & \textbf{Val acc (\%)} & \textbf{Test acc (\%)} \\
+\midrule
+MLP & tuned (\texttt{h=64, alpha=0.1}) & $56.54 \pm 0.89$ & $59.95 \pm 0.55$ \\
+Own GCN & base (\texttt{h=16, d=0.5, lr=0.01, wd=5e-4}) & $72.38 \pm 1.14$ & $70.87 \pm 0.59$ \\
+\texttt{GCNConv} & base (\texttt{h=16, d=0.5, lr=0.01, wd=5e-4}) & $72.38 \pm 1.01$ & $70.69 \pm 1.13$ \\
+\texttt{GCNConv} & tuned (\texttt{h=64, d=0.7, lr=0.01, wd=5e-4}) & $72.96 \pm 0.49$ & $71.73 \pm 0.82$ \\
+\texttt{GATConv} & tuned (\texttt{h=8/head, 8 heads, d=0.7, lr=0.005, wd=5e-4}) & $74.18 \pm 1.06$ & $\mathbf{72.02 \pm 1.07}$ \\
+\bottomrule
+\end{tabular}
+\caption{CiteSeer model comparison over 10 seeds. Base Own GCN vs.\ \texttt{GCNConv} gap: $+0.18$~pp ($<2$~pp).}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{c c c | c c c c}
+\toprule
+\multicolumn{3}{c|}{\textbf{Exp 1: Depth \& Over-smoothing}} & \multicolumn{4}{c}{\textbf{Exp 2: Fewer Labels ($k$/class)}} \\
+$L$ & Test acc (\%) & Cosine sim & $k$ & MLP (\%) & GCN (\%) & Gap (pp) \\
+\midrule
+1  & $69.94 \pm 0.59$ & $0.065 \pm 0.015$ & 1  & $23.00 \pm 6.32$ & $35.06 \pm 5.76$ & $+12.06$ \\
+2  & $\mathbf{70.87 \pm 0.59}$ & $0.131 \pm 0.123$ & 2  & $27.13 \pm 10.30$ & $40.85 \pm 6.51$ & $+13.72$ \\
+4  & $61.32 \pm 2.88$ & $0.159 \pm 0.053$ & 5  & $33.31 \pm 9.05$ & $54.09 \pm 5.23$ & $\mathbf{+20.78}$ \\
+8  & $43.74 \pm 8.33$ & $0.189 \pm 0.072$ & 10 & $44.90 \pm 5.39$ & $64.77 \pm 2.07$ & $+19.87$ \\
+16 & $24.06 \pm 8.04$ & $0.731 \pm 0.337$ & 20 & $56.91 \pm 2.34$ & $69.12 \pm 0.99$ & $+12.21$ \\
+\bottomrule
+\end{tabular}
+\caption{CiteSeer Experiment 1 and Experiment 2 results (10 seeds).}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{l c c c c | l c c c c}
+\toprule
+\textbf{Degree} & $N$ & MLP (\%) & GCN (\%) & Gap & \textbf{Homophily} & $N$ & MLP (\%) & GCN (\%) & Gap \\
+\midrule
+0 (isolated)* & 12  & $66.67$ & $59.17$ & $-7.50$ & Isolated*   & 12  & $66.67$ & $59.17$ & $-7.50$ \\
+1--2          & 613 & $56.33$ & $68.53$ & $+12.20$ & $0$--$0.25$ & 164 & $36.95$ & $30.85$ & $-6.10$ \\
+3--5          & 269 & $65.28$ & $74.76$ & $+9.48$  & $0.25$--$0.5$ & 35  & $47.43$ & $36.57$ & $\mathbf{-10.86}$ \\
+6+            & 106 & $66.60$ & $75.85$ & $+9.25$  & $0.5$--$0.75$ & 148 & $53.85$ & $62.03$ & $+8.18$ \\
+              &     &         &         &          & $0.75$--$1.0$ & 641 & $67.80$ & $85.24$ & $\mathbf{+17.44}$ \\
+\bottomrule
+\end{tabular}
+\caption{CiteSeer node-level test accuracy (10 seeds). *Small group ($N=12 < 20$): interpret with caution.}
+\end{table}
+
+\textbf{Key insights (CiteSeer):} CiteSeer is the hardest dataset (lowest homophily $0.736$, highest fragmentation with $438$ components, $48$ isolated nodes, $15$ all-zero feature rows). The graph still improves every class in best-val F1, from $+0.004$ on Class~0 ($0.333 \to 0.338$) up to $+0.173$ on Class~2 ($0.563 \to 0.736$). On the $12$ isolated test nodes (small group), MLP outperforms GCN by $7.50$~pp because GCN's shared weights are optimized for neighborhood aggregation. Over-smoothing is severe at $L=16$ (cosine similarity climbs to $0.731$, accuracy drops to $24.06\%$), and Experiment~2 again peaks at $k=5$ ($+20.78$~pp). All plots appear in \texttt{Source/CiteSeer.ipynb}.
+
+\FloatBarrier
 \section{PubMed Results and Insights}
-% TODO: Tasks 2.1--2.6 statistics, model comparison table, Experiments 1 & 2, class/node-level insights.
 
+\textbf{Graph properties:} $19{,}717$ nodes, $44{,}324$ undirected edges, $500$ TF-IDF features, $3$ classes, average degree $4.50$, $1$ connected component (fully connected), $0$ isolated nodes, $0$ all-zero feature rows, edge homophily $h = \mathbf{0.802}$ (vs.\ random baseline $0.357$), \textbf{only $60$ training nodes ($0.30\%$)}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{l l c c}
+\toprule
+\textbf{Model} & \textbf{Configuration} & \textbf{Val acc (\%)} & \textbf{Test acc (\%)} \\
+\midrule
+MLP & tuned (\texttt{h=16, alpha=0.1}) & $72.98 \pm 1.36$ & $73.30 \pm 0.71$ \\
+Own GCN & base (\texttt{h=16, d=0.5, lr=0.01, wd=5e-4}) & $80.96 \pm 0.47$ & $78.92 \pm 1.23$ \\
+\texttt{GCNConv} & base (\texttt{h=16, d=0.5, lr=0.01, wd=5e-4}) & $81.04 \pm 0.31$ & $\mathbf{79.09 \pm 0.43}$ \\
+\texttt{GCNConv} & tuned (\texttt{h=64, d=0.5, lr=0.01, wd=5e-3}) & $81.92 \pm 0.25$ & $78.71 \pm 0.50$ \\
+\texttt{GATConv} & tuned (\texttt{h=16/head, 8 heads, d=0.5, lr=0.01, wd=5e-3}) & $80.94 \pm 0.43$ & $78.34 \pm 0.86$ \\
+\bottomrule
+\end{tabular}
+\caption{PubMed model comparison over 10 seeds. Base Own GCN vs.\ \texttt{GCNConv} gap: $-0.17$~pp ($<2$~pp).}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{c c c | c c c c}
+\toprule
+\multicolumn{3}{c|}{\textbf{Exp 1: Depth \& Over-smoothing}} & \multicolumn{4}{c}{\textbf{Exp 2: Fewer Labels ($k$/class)}} \\
+$L$ & Test acc (\%) & Cosine sim & $k$ & MLP (\%) & GCN (\%) & Gap (pp) \\
+\midrule
+1  & $75.77 \pm 0.33$ & $0.172 \pm 0.011$ & 1  & $37.57 \pm 10.80$ & $53.85 \pm 9.82$ & $\mathbf{+16.28}$ \\
+2  & $\mathbf{78.92 \pm 1.23}$ & $0.172 \pm 0.088$ & 2  & $48.91 \pm 4.50$  & $61.68 \pm 6.66$ & $+12.77$ \\
+4  & $76.48 \pm 1.11$ & $0.156 \pm 0.055$ & 5  & $58.74 \pm 3.97$  & $67.84 \pm 5.31$ & $+9.10$ \\
+8  & $71.16 \pm 6.97$ & $0.149 \pm 0.060$ & 10 & $64.74 \pm 3.01$  & $73.13 \pm 3.10$ & $+8.39$ \\
+16 & $59.03 \pm 5.95$ & $0.371 \pm 0.185$ & 20 & $69.42 \pm 3.00$  & $76.76 \pm 3.54$ & $+7.34$ \\
+\bottomrule
+\end{tabular}
+\caption{PubMed Experiment 1 and Experiment 2 results (10 seeds).}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{l c c c c | l c c c c}
+\toprule
+\textbf{Degree} & $N$ & MLP (\%) & GCN (\%) & Gap & \textbf{Homophily} & $N$ & MLP (\%) & GCN (\%) & Gap \\
+\midrule
+0 (isolated) & 0   & --- & --- & --- & Isolated    & 0   & --- & --- & --- \\
+1--2         & 639 & $72.32$ & $78.51$ & $+6.20$ & $0$--$0.25$ & 157 & $58.47$ & $46.56$ & $\mathbf{-11.91}$ \\
+3--5         & 151 & $75.36$ & $78.68$ & $+3.31$ & $0.25$--$0.5$ & 21  & $28.57$ & $27.14$ & $-1.43$ \\
+6+           & 210 & $74.81$ & $80.33$ & $+5.52$ & $0.5$--$0.75$ & 87  & $73.10$ & $76.55$ & $+3.45$ \\
+             &     &         &         &          & $0.75$--$1.0$ & 735 & $77.77$ & $87.59$ & $\mathbf{+9.82}$ \\
+\bottomrule
+\end{tabular}
+\caption{PubMed node-level test accuracy (10 seeds).}
+\end{table}
+
+\textbf{Key insights (PubMed):} PubMed's TF-IDF node features are already very informative, lifting the MLP baseline to $73.30\%$. All three classes still benefit in best-val F1 ($+0.025$ on Class~0, $+0.054$ on Class~1, $+0.049$ on Class~2). Because PubMed is a single large connected component with $3$ classes, accuracy degrades more gently with depth ($71.16\%$ at $L=8$, $59.03\%$ at $L=16$), and cosine similarity dips slightly before jumping to $0.371$ at $L=16$. In Experiment~2, the graph gain shrinks monotonically as $k$ increases, peaking at $\mathbf{k=1}$ ($+16.28$~pp). On heterophilic nodes ($0$--$0.25$), GCN drops $-11.91$~pp below MLP, whereas on homophilic nodes ($0.75$--$1.0$) it gains $+9.82$~pp. All plots appear in \texttt{Source/PubMed.ipynb}.
+
+\FloatBarrier
 \section{Cross-Dataset Comparison}
-% TODO: Homophily, labeled nodes, label rate, MLP vs GCN improvement; relate to Experiment 2.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{l c c c c c c}
+\toprule
+\textbf{Dataset} & \textbf{Homophily $h$} & \textbf{Train nodes} & \textbf{Label rate} & \textbf{MLP (\%)} & \textbf{Own GCN (\%)} & \textbf{Gain (pp)} \\
+\midrule
+Cora     & $0.810$ & 140 & $5.17\%$ & $59.89 \pm 0.31$ & $81.73 \pm 1.08$ & $\mathbf{+21.84}$ \\
+CiteSeer & $0.736$ & 120 & $3.61\%$ & $59.95 \pm 0.55$ & $70.87 \pm 0.59$ & $+10.92$ \\
+PubMed   & $0.802$ & 60  & $0.30\%$ & $73.30 \pm 0.71$ & $78.92 \pm 1.23$ & $+5.62$ \\
+\bottomrule
+\end{tabular}
+\caption{Cross-dataset comparison of homophily, label budget, and GCN improvement over MLP.}
+\end{table}
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Homophily matters strongly:} Cora ($h=0.810$) and CiteSeer ($h=0.736$) have nearly identical MLP accuracy ($\approx 59.9\%$), yet Cora gains roughly \textit{twice} as much from GCN ($+21.84$~pp vs.\ $+10.92$~pp). Higher homophily means neighbor averaging reinforces the correct label instead of mixing classes.
+    \item \textbf{Separating label count from feature strength:} Although PubMed has high homophily ($0.802$) and the lowest label rate ($0.30\%$), its absolute gain ($+5.62$~pp) is smallest because its dense TF-IDF features already give MLP $73.30\%$, leaving less headroom. Experiment~2 cleanly isolates the label-count effect within each dataset: holding features and homophily fixed, GCN's advantage is substantially larger when labels are scarce (peaking at $k=5$ on Cora/CiteSeer and $k=1$ on PubMed).
+    \item \textbf{Caveat:} With only three datasets, these comparisons reveal a consistent empirical pattern rather than a formal causal proof.
+\end{itemize}
 
 \section{Conclusion}
-% TODO: Answer the central question: does knowing who is connected to whom help classify better than node features alone?
+
+\textbf{Does knowing who is connected to whom help us classify better than using node features alone?}
+
+\textbf{Yes, on average across all three citation networks}, graph structure substantially outperforms node-feature-only classification: our from-scratch sparse GCN matches PyTorch Geometric's \texttt{GCNConv} within $0.18$~pp on every dataset and improves over the tuned MLP baseline by $+21.84$~pp on Cora, $+10.92$~pp on CiteSeer, and $+5.62$~pp on PubMed. Adding attention (\texttt{GATConv}) yields small additional gains on Cora ($82.92\%$) and CiteSeer ($72.02\%$), while performing slightly below \texttt{GCNConv} on PubMed ($78.34\%$).
+
+However, the graph is \textbf{not unconditionally helpful}:
+\begin{enumerate}[leftmargin=1.5em]
+    \item It \textbf{hurts heterophilic nodes} across all three datasets ($-13.66$~pp on Cora, $-6.10$~pp on CiteSeer, and $-11.91$~pp on PubMed for nodes with $<25\%$ same-label neighbors).
+    \item It offers \textbf{no neighbor benefit on isolated nodes} (CiteSeer's 12 isolated test nodes drop $-7.50$~pp vs.\ MLP).
+    \item It \textbf{collapses at large depth} ($L=8, 16$) due to over-smoothing and optimization difficulty.
+\end{enumerate}
 
 \begin{thebibliography}{99}
 \bibitem{kipf2017}
-T. N. Kipf and M. Welling. Semi-supervised classification with graph convolutional networks. In \textit{ICLR}, 2017.
+T. N. Kipf and M. Welling. Semi-supervised classification with graph convolutional networks. In \textit{International Conference on Learning Representations (ICLR)}, 2017.
 
 \bibitem{yang2016}
-Z. Yang, W. W. Cohen, and R. Salakhutdinov. Revisiting semi-supervised learning with graph embeddings. In \textit{ICML}, 2016.
+Z. Yang, W. W. Cohen, and R. Salakhutdinov. Revisiting semi-supervised learning with graph embeddings. In \textit{International Conference on Machine Learning (ICML)}, 2016.
 
 \bibitem{velickovic2018}
-P. Veli\v{c}kovi\'c, G. Cucurull, A. Casanova, A. Romero, P. Li\`o, and Y. Bengio. Graph attention networks. In \textit{ICLR}, 2018.
+P. Veli\v{c}kovi\'c, G. Cucurull, A. Casanova, A. Romero, P. Li\`o, and Y. Bengio. Graph attention networks. In \textit{International Conference on Learning Representations (ICLR)}, 2018.
 
 \bibitem{hamilton2017}
-W. L. Hamilton, R. Ying, and J. Leskovec. Inductive representation learning on large graphs. In \textit{NeurIPS}, 2017.
+W. L. Hamilton, R. Ying, and J. Leskovec. Inductive representation learning on large graphs. In \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2017.
 \end{thebibliography}
 
 \appendix
 \section{Generative AI Usage}
-% TODO: Document how Generative AI tools were used and list key prompts.
+
+We used an AI coding assistant (Google Antigravity) to review our project plan against the specification PDF, scaffold the modular Python codebase and notebooks, automate CPU-only execution on Google Colab and Kaggle, clean the LaTeX report template, and draft report prose from our verified experimental CSV outputs. All numerical results, plots, and sanity checks were executed in code and verified directly against the saved outputs in \texttt{Source/results/} and the three executed notebooks.
+
+\textbf{Key prompts used:}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textit{``Please read the plan.md and also the requirement .pdf and then tell me whether the plan is ok or not.''}
+    \item \textit{``/ponytail-review review the plan carefully''} (led to trimming the tuning grid to 16 configs, adding \texttt{RUN\_TUNING = False}, guarding empty node-level bins, gating artifacts behind \texttt{return\_artifacts=True}, and restricting \texttt{ReLU} for $L=1$).
+    \item \textit{``Set up the GitHub repo, Source/ placeholders, README, and clean up the Report/ LaTeX template.''}
+    \item \textit{``Implement the shared modules and 3 notebooks, run strictly on CPU via Colab/Kaggle, save pre-run notebook outputs, and compile Report.pdf.''}
+\end{itemize}
 
 \end{document}
