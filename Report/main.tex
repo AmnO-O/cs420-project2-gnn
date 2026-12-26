@@ -236,9 +236,9 @@ $L$ & Test acc (\%) & Cosine sim & $k$ & MLP (\%) & GCN (\%) & Gap (pp) \\
 \midrule
 1  & $77.61 \pm 0.59$ & $0.273 \pm 0.105$ & 1  & $23.75 \pm 6.06$ & $39.69 \pm 6.27$ & $+15.94$ \\
 2  & $\mathbf{81.73 \pm 1.08}$ & $0.140 \pm 0.066$ & 2  & $28.49 \pm 7.24$ & $54.72 \pm 8.09$ & $+26.23$ \\
-4  & $75.38 \pm 2.71$ & $0.199 \pm 0.058$ & 5  & $39.71 \pm 4.71$ & $67.53 \pm 3.87$ & $\mathbf{+27.82}$ \\
-8  & $49.69 \pm 7.88$ & $0.265 \pm 0.062$ & 10 & $49.65 \pm 3.20$ & $75.04 \pm 1.89$ & $+25.39$ \\
-16 & $33.38 \pm 8.41$ & $0.557 \pm 0.319$ & 20 & $57.52 \pm 2.32$ & $79.50 \pm 0.63$ & $+21.98$ \\
+4  & $75.34 \pm 2.68$ & $0.199 \pm 0.059$ & 5  & $39.72 \pm 4.70$ & $67.53 \pm 3.87$ & $\mathbf{+27.81}$ \\
+8  & $49.66 \pm 7.38$ & $0.269 \pm 0.068$ & 10 & $49.67 \pm 3.21$ & $75.04 \pm 1.89$ & $+25.37$ \\
+16 & $32.23 \pm 8.90$ & $0.623 \pm 0.325$ & 20 & $57.52 \pm 2.32$ & $79.50 \pm 0.63$ & $+21.98$ \\
 \bottomrule
 \end{tabular}
 \caption{Cora Experiment 1 and Experiment 2 results (10 seeds).}
@@ -261,7 +261,7 @@ $L$ & Test acc (\%) & Cosine sim & $k$ & MLP (\%) & GCN (\%) & Gap (pp) \\
 \caption{Cora node-level test accuracy (mean over 10 seeds; stds in CSVs) grouped by degree and neighbor same-label share.}
 \end{table}
 
-\textbf{Key insights (Cora):} Every single class improves substantially from the graph (best-val run F1 gains range from $+0.207$ on Class~4 to $+0.288$ on Class~6, lifting Class~6 from $0.453$ to $0.741$). In Experiment~1, cosine similarity is non-monotonic at $L=1\to 2$ ($0.273 \to 0.140$) as the second hop separates topic clusters cleanly, then rises sharply to $0.557$ at $L=16$ while accuracy collapses to $33.38\%$ due to over-smoothing and deep training difficulty. In Experiment~2, the graph helps most at $k=5$ ($+27.82$~pp). Crucially, on the $71$ heterophilic test nodes ($0$--$0.25$ same-label neighbors), GCN \textit{hurts} by $-13.66$~pp, whereas on the $729$ strongly homophilic nodes ($0.75$--$1.0$) it gains $+25.95$~pp.
+\textbf{Key insights (Cora):} Every single class improves substantially from the graph (best-val run F1 gains range from $+0.207$ on Class~4 to $+0.288$ on Class~6, lifting Class~6 from $0.453$ to $0.741$). In Experiment~1, cosine similarity is non-monotonic at $L=1\to 2$ ($0.273 \to 0.140$) as the second hop separates topic clusters cleanly, then rises sharply to $0.623$ at $L=16$ while accuracy collapses to $32.23\%$ due to over-smoothing and deep training difficulty. In Experiment~2, the graph helps most at $k=5$ ($+27.81$~pp). Crucially, on the $71$ heterophilic test nodes ($0$--$0.25$ same-label neighbors), GCN \textit{hurts} by $-13.66$~pp, whereas on the $729$ strongly homophilic nodes ($0.75$--$1.0$) it gains $+25.95$~pp.
 
 \FloatBarrier
 \section{CiteSeer Results and Insights}
