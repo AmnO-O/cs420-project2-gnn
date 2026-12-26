@@ -117,7 +117,7 @@ def plot_class_distributions(data, name: str) -> None:
     ax.set_xlabel("Class")
     ax.set_ylabel("Percentage (%)")
     ax.set_title(f"{name}: Class Distribution by Split")
-    ax.legend()
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=4, fontsize=9)  # below the axes, never over bars
     plt.tight_layout()
     plt.show()
 
@@ -137,6 +137,35 @@ def plot_degree_distribution(data, name: str) -> None:
     ax.set_title(f"{name}: Degree Distribution (max={deg.max()}, mean={deg.mean():.2f})")
     plt.tight_layout()
     plt.show()
+
+
+def degree_summary(data) -> pd.DataFrame:
+    """Numbers behind the degree-distribution comment (undirected degrees, no self-loops)."""
+    deg = np.bincount(undirected_edges(data.edge_index).ravel(), minlength=data.num_nodes)
+    top = np.sort(deg)[::-1][: int(np.ceil(0.01 * len(deg)))]
+    return pd.DataFrame([{
+        "median": float(np.median(deg)),
+        "mean": round(float(deg.mean()), 2),
+        "max": int(deg.max()),
+        "degree <= 2 (%)": round(float((deg <= 2).mean() * 100), 1),
+        "degree <= 5 (%)": round(float((deg <= 5).mean() * 100), 1),
+        "degree >= 20 (nodes)": int((deg >= 20).sum()),
+        "edge ends held by top 1% nodes (%)": round(float(top.sum() / deg.sum() * 100), 1),
+    }])
+
+
+def class_homophily(data) -> pd.DataFrame:
+    """Per class c: share of the neighbors of class-c nodes that also have label c."""
+    y = data.y.detach().cpu().numpy()
+    edges = undirected_edges(data.edge_index)
+    src = np.concatenate([edges[:, 0], edges[:, 1]])  # each edge seen from both ends
+    dst = np.concatenate([edges[:, 1], edges[:, 0]])
+    classes = np.unique(y)
+    return pd.DataFrame({
+        "Class": classes,
+        "Nodes": [int((y == c).sum()) for c in classes],
+        "Same-label neighbors (%)": [round(float((y[dst[y[src] == c]] == c).mean() * 100), 1) for c in classes],
+    })
 
 
 def plot_2hop_subgraph(data, name: str, seed: int = 42) -> int:
