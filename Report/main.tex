@@ -189,7 +189,20 @@ For an isolated node $i$, only its self-loop remains ($\hat{A}_{ii} = 1$, all of
 \FloatBarrier
 \section{Cora Results and Insights}
 
-\textbf{Graph properties:} $2{,}708$ nodes, $5{,}278$ undirected edges, $1{,}433$ features, $7$ classes, average degree $3.90$, $78$ connected components (largest: $2{,}485$), $0$ isolated nodes, $0$ all-zero feature rows, edge homophily $h = \mathbf{0.810}$ (vs.\ random-label baseline $\sum p_c^2 = 0.180$), $140$ training nodes ($5.17\%$).
+\paragraph{Graph exploration (Task 2.1).}
+Cora contains $2{,}708$ nodes, $5{,}278$ undirected edges, $1{,}433$ features, $7$ classes, average degree $3.90$, $78$ connected components (largest: $2{,}485$), $0$ isolated nodes, and $0$ all-zero feature rows.
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Class distribution:} The whole graph, validation, and test splits are imbalanced---Class~3 is largest ($818$ nodes, $30.2\%$) while Class~6 is smallest ($180$ nodes, $6.6\%$)---whereas the standard training split is strictly balanced ($20$ nodes/class, $14.3\%$ each; $140$ total, $5.17\%$ label rate).
+    \item \textbf{Degree distribution:} Strongly right-skewed with a long tail (median $3.0$, mean $3.90$, max $168$): $39.4\%$ of nodes have degree $\le 2$, $84.6\%$ have degree $\le 5$, only $24$ nodes have degree $\ge 20$, and the top $1\%$ hub nodes hold $10.0\%$ of all edge ends.
+    \item \textbf{Edge homophily:} $h = \mathbf{0.810}$, more than $4.5\times$ the random-label baseline $\sum p_c^2 = 0.180$. Per-class same-label neighbor rates are high across all topics, ranging from $69.9\%$ (Class~0) to $90.6\%$ (Class~2), strongly indicating that citation links carry useful label signal.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.49\textwidth]{figures/cora_class_dist.png}\hfill
+\includegraphics[width=0.49\textwidth]{figures/cora_degree_dist.png}
+\caption{Cora Task 2.1: class distribution across splits (left) and log-scale degree distribution (right). The 2-hop colored subgraph appears in \texttt{Source/Cora.ipynb}.}
+\end{figure}
 
 \begin{table}[htbp]
 \centering
@@ -266,7 +279,13 @@ $L$ & Test acc (\%) & Cosine sim & $k$ & MLP (\%) & GCN (\%) & Gap (pp) \\
 \FloatBarrier
 \section{CiteSeer Results and Insights}
 
-\textbf{Graph properties:} $3{,}327$ nodes, $4{,}552$ undirected edges, $3{,}703$ features, $6$ classes, average degree $2.74$, $438$ connected components (largest: $2{,}120$), \textbf{$48$ isolated nodes}, \textbf{$15$ all-zero feature rows}, edge homophily $h = \mathbf{0.736}$ (vs.\ random baseline $0.178$), $120$ training nodes ($3.61\%$).
+\paragraph{Graph exploration (Task 2.1).}
+CiteSeer contains $3{,}327$ nodes, $4{,}552$ undirected edges, $3{,}703$ features, $6$ classes, average degree $2.74$, $438$ connected components (largest: $2{,}120$), \textbf{$48$ isolated nodes}, and \textbf{$15$ all-zero feature rows}.
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Class distribution:} Imbalanced across the full graph (Class~3 has $701$ nodes, $21.1\%$, while Class~0 has $264$ nodes, $7.9\%$), whereas training uses a uniform $20$ nodes/class ($120$ total, $3.61\%$ label rate).
+    \item \textbf{Degree distribution:} Sparse and right-skewed (median $2.0$, mean $2.74$, max $99$): $65.3\%$ of nodes have degree $\le 2$, $89.8\%$ have degree $\le 5$, only $14$ nodes have degree $\ge 20$, and the top $1\%$ hubs hold $8.7\%$ of edge ends.
+    \item \textbf{Edge homophily:} $h = \mathbf{0.736}$ vs.\ random baseline $\sum p_c^2 = 0.178$ ($4.1\times$ higher), so graph structure should still help overall, though less than on Cora. Notably, Class~0 has only $36.5\%$ same-label neighbors (compared with $63.7\%$--$79.5\%$ for Classes~1--5), directly explaining why GCN gives Class~0 the smallest F1 gain ($+0.004$).
+\end{itemize}
 
 \begin{table}[htbp]
 \centering
@@ -325,7 +344,13 @@ $L$ & Test acc (\%) & Cosine sim & $k$ & MLP (\%) & GCN (\%) & Gap (pp) \\
 \FloatBarrier
 \section{PubMed Results and Insights}
 
-\textbf{Graph properties:} $19{,}717$ nodes, $44{,}324$ undirected edges, $500$ TF-IDF features, $3$ classes, average degree $4.50$, $1$ connected component (fully connected), $0$ isolated nodes, $0$ all-zero feature rows, edge homophily $h = \mathbf{0.802}$ (vs.\ random baseline $0.357$), \textbf{only $60$ training nodes ($0.30\%$)}.
+\paragraph{Graph exploration (Task 2.1).}
+PubMed contains $19{,}717$ nodes, $44{,}324$ undirected edges, $500$ TF-IDF features, $3$ classes, average degree $4.50$, $1$ connected component (fully connected), $0$ isolated nodes, and $0$ all-zero feature rows.
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Class distribution:} Class~0 accounts for $20.8\%$ ($4{,}103$ nodes) while Classes~1 and~2 are nearly twice as large ($7{,}739$ and $7{,}875$ nodes, $\approx 39.3\%$--$39.9\%$ each); training is balanced at $20$ nodes/class (\textbf{only $60$ training nodes}, $0.30\%$ label rate).
+    \item \textbf{Degree distribution:} Strongly heavy-tailed (median $2.0$, mean $4.50$, max $171$): $63.1\%$ of nodes have degree $\le 2$ and $79.1\%$ have degree $\le 5$, yet $837$ hub nodes have degree $\ge 20$ and the top $1\%$ hubs hold $11.2\%$ of all edge ends.
+    \item \textbf{Edge homophily:} $h = \mathbf{0.802}$ vs.\ random baseline $\sum p_c^2 = 0.357$ ($2.25\times$ higher), with per-class same-label neighbor shares of $65.9\%$ (Class~0), $85.3\%$ (Class~1), and $81.7\%$ (Class~2), confirming that edges remain informative despite strong TF-IDF node features.
+\end{itemize}
 
 \begin{table}[htbp]
 \centering
