@@ -187,9 +187,9 @@ passing \texttt{torch.allclose(..., atol=1e-4)} against the hand calculation ($1
 For an isolated node $i$, only its self-loop remains ($\hat{A}_{ii} = 1$, all off-diagonal entries $0$). It receives no neighbor information and computes the same local transformation as an MLP on its own features, except its weights are trained jointly from the entire graph rather than only isolated nodes.
 
 \FloatBarrier
-\section{Cora Results and Insights}
+\section{Cora Analysis}
 
-\paragraph{Graph exploration (Task 2.1).}
+\subsection{Graph Structure and Homophily}
 Cora contains $2{,}708$ nodes, $5{,}278$ undirected edges, $1{,}433$ features, $7$ classes, average degree $3.90$, $78$ connected components (largest: $2{,}485$), $0$ isolated nodes, and $0$ all-zero feature rows.
 \begin{itemize}[leftmargin=1.5em]
     \item \textbf{Class distribution:} The whole graph, validation, and test splits are imbalanced---Class~3 is largest ($818$ nodes, $30.2\%$) while Class~6 is smallest ($180$ nodes, $6.6\%$)---whereas the standard training split is strictly balanced ($20$ nodes/class, $14.3\%$ each; $140$ total, $5.17\%$ label rate).
@@ -201,8 +201,10 @@ Cora contains $2{,}708$ nodes, $5{,}278$ undirected edges, $1{,}433$ features, $
 \centering
 \includegraphics[width=0.49\textwidth]{figures/cora_class_dist.png}\hfill
 \includegraphics[width=0.49\textwidth]{figures/cora_degree_dist.png}
-\caption{Cora Task 2.1: class distribution across splits (left) and log-scale degree distribution (right). The 2-hop colored subgraph appears in \texttt{Source/Cora.ipynb}.}
+\caption{Cora class distribution across splits (left) and log-scale degree distribution (right).}
 \end{figure}
+
+\subsection{Model Comparison and Controlled Experiments}
 
 \begin{table}[htbp]
 \centering
@@ -233,6 +235,7 @@ Own GCN & base (\texttt{h=16, d=0.5, lr=0.01, wd=5e-4}) & $80.40 \pm 0.65$ & $81
 \caption{Cora Experiment 2: test accuracy of tuned MLP vs.\ base Own GCN with $k$ labeled nodes per class.}
 \end{figure}
 
+\subsection{Representation and Node-Level Analysis}
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/cora_tsne.png}
@@ -277,15 +280,24 @@ $L$ & Test acc (\%) & Cosine sim & $k$ & MLP (\%) & GCN (\%) & Gap (pp) \\
 \textbf{Key insights (Cora):} Every single class improves substantially from the graph (best-val run F1 gains range from $+0.207$ on Class~4 to $+0.288$ on Class~6, lifting Class~6 from $0.453$ to $0.741$). Consistent with the classification reports, the confusion matrices (in \texttt{Source/Cora.ipynb}) show that GCN concentrates predictions along the diagonal and sharply reduces MLP's off-diagonal misclassifications into larger classes, while the 2D t-SNE projection (Figure~4) shows GCN's first-layer embeddings forming compact, well-separated topic clusters compared with MLP's heavily overlapping central cloud. In Experiment~1, each GCN layer expands a node's receptive field by one hop; at $L=2$ the 2-hop neighborhood separates topic clusters cleanly (cosine similarity drops non-monotonically from $0.273$ to $0.140$), whereas at $L=8, 16$ neighborhoods overlap across most of the connected component so repeated normalized averaging drives representations toward nearly identical vectors (cosine similarity jumps to $0.620$ and accuracy collapses to $31.73\%$, compounded by deep optimization difficulty). In Experiment~2, the graph helps most at $k=5$ ($+27.82$~pp): at $k=1, 2$ too few labeled seeds leave parts of the $7$-class graph uncovered (high variance), at $k=5$ message passing propagates scarce labels effectively across neighborhoods, and by $k=20$ MLP narrows the gap with more feature supervision. Crucially, on the $71$ heterophilic test nodes ($0$--$0.25$ same-label neighbors), GCN \textit{hurts} by $-13.66$~pp, whereas on the $729$ strongly homophilic nodes ($0.75$--$1.0$) it gains $+25.95$~pp.
 
 \FloatBarrier
-\section{CiteSeer Results and Insights}
+\section{CiteSeer Analysis}
 
-\paragraph{Graph exploration (Task 2.1).}
+\subsection{Graph Structure and Homophily}
 CiteSeer contains $3{,}327$ nodes, $4{,}552$ undirected edges, $3{,}703$ features, $6$ classes, average degree $2.74$, $438$ connected components (largest: $2{,}120$), \textbf{$48$ isolated nodes}, and \textbf{$15$ all-zero feature rows}.
 \begin{itemize}[leftmargin=1.5em]
     \item \textbf{Class distribution:} Imbalanced across the full graph (Class~3 has $701$ nodes, $21.1\%$, while Class~0 has $264$ nodes, $7.9\%$), whereas training uses a uniform $20$ nodes/class ($120$ total, $3.61\%$ label rate).
     \item \textbf{Degree distribution:} Sparse and right-skewed (median $2.0$, mean $2.74$, max $99$): $65.3\%$ of nodes have degree $\le 2$, $89.8\%$ have degree $\le 5$, only $14$ nodes have degree $\ge 20$, and the top $1\%$ hubs hold $8.7\%$ of edge ends.
     \item \textbf{Edge homophily:} $h = \mathbf{0.736}$ vs.\ random baseline $\sum p_c^2 = 0.178$ ($4.1\times$ higher), so graph structure should still help overall, though less than on Cora. Notably, Class~0 has only $36.5\%$ same-label neighbors (compared with $63.7\%$--$79.5\%$ for Classes~1--5), directly explaining why GCN gives Class~0 the smallest F1 gain ($+0.004$).
 \end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.49\textwidth]{figures/citeseer_class_dist.png}\hfill
+\includegraphics[width=0.49\textwidth]{figures/citeseer_degree_dist.png}
+\caption{CiteSeer class distribution across splits (left) and log-scale degree distribution (right).}
+\end{figure}
+
+\subsection{Model Comparison and Controlled Experiments}
 
 \begin{table}[htbp]
 \centering
@@ -304,6 +316,18 @@ Own GCN & base (\texttt{h=16, d=0.5, lr=0.01, wd=5e-4}) & $72.38 \pm 1.14$ & $70
 \caption{CiteSeer model comparison over 10 seeds. Base Own GCN vs.\ \texttt{GCNConv} gap: $+0.18$~pp ($<2$~pp).}
 \end{table}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/citeseer_exp1_depth.png}
+\caption{CiteSeer Experiment 1: test accuracy (left) and average logit cosine similarity (right) vs.\ GCN depth $L$.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/citeseer_exp2_fewer_labels.png}
+\caption{CiteSeer Experiment 2: test accuracy of tuned MLP vs.\ base Own GCN with $k$ labeled nodes per class.}
+\end{figure}
+
 \begin{table}[htbp]
 \centering
 \small
@@ -321,6 +345,13 @@ $L$ & Test acc (\%) & Cosine sim & $k$ & MLP (\%) & GCN (\%) & Gap (pp) \\
 \end{tabular}
 \caption{CiteSeer Experiment 1 and Experiment 2 results (10 seeds).}
 \end{table}
+
+\subsection{Representation and Node-Level Analysis}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/citeseer_tsne.png}
+\caption{CiteSeer 2D t-SNE projections of first-layer representations: Own GCN (left) vs.\ MLP hidden layer (right), colored by true class.}
+\end{figure}
 
 \begin{table}[htbp]
 \centering
@@ -342,15 +373,24 @@ $L$ & Test acc (\%) & Cosine sim & $k$ & MLP (\%) & GCN (\%) & Gap (pp) \\
 \textbf{Key insights (CiteSeer):} CiteSeer is the hardest dataset (lowest homophily $0.736$, highest fragmentation with $438$ components, $48$ isolated nodes, $15$ all-zero feature rows). The graph still improves every class in best-val F1, from $+0.004$ on Class~0 ($0.333 \to 0.338$) up to $+0.173$ on Class~2 ($0.563 \to 0.736$); correspondingly, the confusion matrices and t-SNE plots in \texttt{Source/CiteSeer.ipynb} show cleaner class clusters for Classes~1--5 than MLP while Class~0 remains heavily dispersed due to its low $36.5\%$ same-label neighbor rate. On the $12$ isolated test nodes (small group), MLP outperforms GCN by $7.50$~pp because GCN's shared weights are optimized for neighborhood aggregation. Over-smoothing from repeated multi-hop averaging is severe at $L=16$ (cosine similarity climbs to $0.649$, accuracy drops to $25.09\%$), and Experiment~2 again peaks at $k=5$ ($+20.77$~pp) for the same reason as Cora: extreme sparsity ($k=1, 2$) leaves many of the $438$ components unlabeled, while $k=20$ gives MLP enough feature examples to catch up. All plots appear in \texttt{Source/CiteSeer.ipynb}.
 
 \FloatBarrier
-\section{PubMed Results and Insights}
+\section{PubMed Analysis}
 
-\paragraph{Graph exploration (Task 2.1).}
+\subsection{Graph Structure and Homophily}
 PubMed contains $19{,}717$ nodes, $44{,}324$ undirected edges, $500$ TF-IDF features, $3$ classes, average degree $4.50$, $1$ connected component (fully connected), $0$ isolated nodes, and $0$ all-zero feature rows.
 \begin{itemize}[leftmargin=1.5em]
     \item \textbf{Class distribution:} Class~0 accounts for $20.8\%$ ($4{,}103$ nodes) while Classes~1 and~2 are nearly twice as large ($7{,}739$ and $7{,}875$ nodes, $\approx 39.3\%$--$39.9\%$ each); training is balanced at $20$ nodes/class (\textbf{only $60$ training nodes}, $0.30\%$ label rate).
     \item \textbf{Degree distribution:} Strongly heavy-tailed (median $2.0$, mean $4.50$, max $171$): $63.1\%$ of nodes have degree $\le 2$ and $79.1\%$ have degree $\le 5$, yet $837$ hub nodes have degree $\ge 20$ and the top $1\%$ hubs hold $11.2\%$ of all edge ends.
     \item \textbf{Edge homophily:} $h = \mathbf{0.802}$ vs.\ random baseline $\sum p_c^2 = 0.357$ ($2.25\times$ higher), with per-class same-label neighbor shares of $65.9\%$ (Class~0), $85.3\%$ (Class~1), and $81.7\%$ (Class~2), confirming that edges remain informative despite strong TF-IDF node features.
 \end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.49\textwidth]{figures/pubmed_class_dist.png}\hfill
+\includegraphics[width=0.49\textwidth]{figures/pubmed_degree_dist.png}
+\caption{PubMed class distribution across splits (left) and log-scale degree distribution (right).}
+\end{figure}
+
+\subsection{Model Comparison and Controlled Experiments}
 
 \begin{table}[htbp]
 \centering
@@ -369,6 +409,18 @@ Own GCN & base (\texttt{h=16, d=0.5, lr=0.01, wd=5e-4}) & $80.96 \pm 0.47$ & $78
 \caption{PubMed model comparison over 10 seeds. Base Own GCN vs.\ \texttt{GCNConv} gap: $-0.17$~pp ($<2$~pp).}
 \end{table}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/pubmed_exp1_depth.png}
+\caption{PubMed Experiment 1: test accuracy (left) and average logit cosine similarity (right) vs.\ GCN depth $L$.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/pubmed_exp2_fewer_labels.png}
+\caption{PubMed Experiment 2: test accuracy of tuned MLP vs.\ base Own GCN with $k$ labeled nodes per class.}
+\end{figure}
+
 \begin{table}[htbp]
 \centering
 \small
@@ -386,6 +438,13 @@ $L$ & Test acc (\%) & Cosine sim & $k$ & MLP (\%) & GCN (\%) & Gap (pp) \\
 \end{tabular}
 \caption{PubMed Experiment 1 and Experiment 2 results (10 seeds).}
 \end{table}
+
+\subsection{Representation and Node-Level Analysis}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/pubmed_tsne.png}
+\caption{PubMed 2D t-SNE projections of first-layer representations: Own GCN (left) vs.\ MLP hidden layer (right), colored by true class.}
+\end{figure}
 
 \begin{table}[htbp]
 \centering
