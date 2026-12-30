@@ -152,6 +152,7 @@ We study \textbf{transductive node classification} on three Planetoid citation n
 \begin{itemize}[leftmargin=1.5em]
     \item \textbf{Random seeds and reporting:} All experiments use \texttt{SEEDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]} across Python \texttt{random}, \texttt{numpy}, \texttt{torch}, and \texttt{MLPClassifier}. Every accuracy is reported as mean $\pm$ sample standard deviation (\texttt{ddof=1}) over 10 runs.
     \item \textbf{Feature preprocessing:} Standard \texttt{Planetoid} splits are kept unmodified with row-normalized features via \texttt{transform=NormalizeFeatures()} applied identically to the MLP and all GNN models.
+    \item \textbf{Models compared:} We benchmark a feature-only MLP baseline, our from-scratch sparse GCN~\cite{kipf2017}, PyTorch Geometric's \texttt{GCNConv}, and an 8-head Graph Attention Network (\texttt{GATConv})~\cite{velickovic2018} (selected over inductive neighborhood-sampling alternatives such as GraphSAGE~\cite{hamilton2017} to evaluate learned attention weights in the transductive regime).
     \item \textbf{Shared GCN configuration:} Hidden dimension $16$, dropout $0.5$ on the input of every layer, learning rate $0.01$, weight decay $5\times 10^{-4}$ on the first layer only (matching~\cite{kipf2017}), Adam optimizer, $200$ epochs, Glorot uniform initialization, zero bias, and best-epoch selection by validation accuracy.
     \item \textbf{Compute environment:} All experiments and notebook executions were run strictly on \textbf{CPU} (no GPU) using Python, PyTorch, PyTorch Geometric, scikit-learn, NetworkX, pandas, matplotlib, and seaborn. Each submitted notebook (\texttt{Source/Cora.ipynb}, \texttt{Source/CiteSeer.ipynb}, \texttt{Source/PubMed.ipynb}) is fully self-contained with its code, cached CPU tuning tables (\texttt{RUN\_TUNING = False}), and pre-run outputs embedded.
 \end{itemize}
@@ -236,14 +237,6 @@ Own GCN & base (\texttt{h=16, d=0.5, lr=0.01, wd=5e-4}) & $80.40 \pm 0.65$ & $81
 \caption{Cora Experiment 2: test accuracy of tuned MLP vs.\ base Own GCN with $k$ labeled nodes per class.}
 \end{figure}
 
-\FloatBarrier
-\subsection{Representation and Node-Level Analysis}
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.95\textwidth]{figures/cora_tsne.png}
-\caption{Cora 2D t-SNE projections of first-layer representations: Own GCN (left) vs.\ MLP hidden layer (right), colored by true class.}
-\end{figure}
-
 \begin{table}[htbp]
 \centering
 \small
@@ -262,9 +255,18 @@ $L$ & Test acc (\%) & Cosine sim & $k$ & MLP (\%) & GCN (\%) & Gap (pp) \\
 \caption{Cora Experiment 1 and Experiment 2 results (10 seeds).}
 \end{table}
 
+\FloatBarrier
+\subsection{Representation and Node-Level Analysis}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/cora_tsne.png}
+\caption{Cora 2D t-SNE projections of first-layer representations: Own GCN (left) vs.\ MLP hidden layer (right), colored by true class.}
+\end{figure}
+
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{l c c c c | l c c c c}
 \toprule
 \textbf{Degree} & $N$ & MLP (\%) & GCN (\%) & Gap & \textbf{Homophily} & $N$ & MLP (\%) & GCN (\%) & Gap \\
@@ -359,7 +361,8 @@ $L$ & Test acc (\%) & Cosine sim & $k$ & MLP (\%) & GCN (\%) & Gap (pp) \\
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{l c c c c | l c c c c}
 \toprule
 \textbf{Degree} & $N$ & MLP (\%) & GCN (\%) & Gap & \textbf{Homophily} & $N$ & MLP (\%) & GCN (\%) & Gap \\
@@ -454,7 +457,8 @@ $L$ & Test acc (\%) & Cosine sim & $k$ & MLP (\%) & GCN (\%) & Gap (pp) \\
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{l c c c c | l c c c c}
 \toprule
 \textbf{Degree} & $N$ & MLP (\%) & GCN (\%) & Gap & \textbf{Homophily} & $N$ & MLP (\%) & GCN (\%) & Gap \\
@@ -525,7 +529,7 @@ W. L. Hamilton, R. Ying, and J. Leskovec. Inductive representation learning on l
 \appendix
 \section{Generative AI Usage}
 
-We used an AI coding assistant (Google Antigravity) to review our project plan against the specification PDF, scaffold the modular Python codebase and notebooks, automate CPU-only execution on Google Colab and Kaggle, clean the LaTeX report template, and draft report prose from our verified experimental CSV outputs. All numerical results, plots, and sanity checks were executed in code and verified directly against the saved outputs inside the three submitted notebooks (\texttt{Source/Cora.ipynb}, \texttt{Source/CiteSeer.ipynb}, \texttt{Source/PubMed.ipynb}).
+We used an AI coding assistant (Google Antigravity) to review our project plan against the specification PDF, scaffold the modular Python codebase and notebooks, automate CPU-only execution on Google Colab and Kaggle, clean the LaTeX report template, and draft report prose from our verified experimental outputs. All numerical results, plots, and sanity checks were executed in code and verified directly against the saved outputs inside the three submitted notebooks (\texttt{Source/Cora.ipynb}, \texttt{Source/CiteSeer.ipynb}, \texttt{Source/PubMed.ipynb}).
 
 \textbf{Key prompts used:}
 \begin{itemize}[leftmargin=1.5em]
